@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>კომპიუტერის დროის მანქანა</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Background floating decorative stars & shapes -->
+  <div class="bg-decorations" aria-hidden="true">
+    <span class="bg-star s1">✦</span>
+    <span class="bg-star s2">★</span>
+    <span class="bg-star s3">0</span>
+    <span class="bg-star s4">1</span>
+    <span class="bg-star s5">✦</span>
+    <span class="bg-star s6">⚙</span>
+  </div>
+
+  <!-- Time Machine Warp Overlay -->
+  <div id="warp-overlay" class="warp-overlay hidden" aria-hidden="true">
+    <div class="warp-rings">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+    </div>
+    <div class="warp-badge">
+      <div class="warp-icon">⏳</div>
+      <div id="warp-label" class="warp-label">დროში მოგზაურობა...</div>
+    </div>
+  </div>
+
+  <!-- Confetti Layer -->
+  <div id="confetti-container" class="confetti-container" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Time Machine HUD -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <button id="btn-home" class="hud-btn hud-home" title="მთავარ ეკრანზე დაბრუნება" aria-label="მთავარ ეკრანზე დაბრუნება">
+        <span>🚀</span>
+        <span class="hud-btn-text">დროის მანქანა</span>
+      </button>
+    </div>
+
+    <div class="hud-center">
+      <div class="progress-wrapper">
+        <div class="progress-top-row">
+          <span id="stage-label" class="stage-label">შესავალი</span>
+          <span id="progress-text" class="progress-text">0 / 14 ეტაპი</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="score-pill" title="შენი დაგროვილი ქულები">
+        <span class="score-star">⭐</span>
+        <span id="score-value">0</span>
+        <span class="score-unit">ქულა</span>
+      </div>
+      <button id="btn-music" class="hud-btn icon-btn" title="ფონური მუსიკის ჩართვა/გამორთვა" aria-label="ფონური მუსიკა">
+        <span id="music-icon">🎵</span>
+      </button>
+      <button id="btn-sfx" class="hud-btn icon-btn" title="ხმოვანი ეფექტების ჩართვა/გამორთვა" aria-label="ხმოვანი ეფექტები">
+        <span id="sfx-icon">🔊</span>
+      </button>
+      <button id="btn-map" class="hud-btn hud-map" title="დროის რუკის გახსნა">
+        <span>🗺️</span>
+        <span class="hud-btn-text">რუკა</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Time Machine Era Selector Drawer / Modal -->
+  <div id="map-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="map-modal-title">
+    <div class="modal-backdrop" id="map-backdrop"></div>
+    <div class="modal-card map-card">
+      <div class="modal-header">
+        <h2 id="map-modal-title">🕰️ დროის მანქანის რუკა</h2>
+        <button id="btn-close-map" class="close-btn" aria-label="დახურვა">✕</button>
+      </div>
+      <p class="modal-subtitle">აირჩიე სასურველი ეპოქა ან თამაში, რომ გადაინაცვლო დროში:</p>
+      <div id="timeline-grid" class="timeline-grid"></div>
+      <div class="modal-footer">
+        <button id="btn-reset-progress" class="btn btn-outline-danger">🔄 თამაშის თავიდან დაწყება</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Glossary Explanation Modal -->
+  <div id="glossary-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+    <div class="modal-backdrop" id="glossary-backdrop"></div>
+    <div class="modal-card glossary-card">
+      <div class="modal-header">
+        <h2 id="glossary-title">💡 რას ნიშნავს?</h2>
+        <button id="btn-close-glossary" class="close-btn" aria-label="დახურვა">✕</button>
+      </div>
+      <div id="glossary-body" class="glossary-body"></div>
+      <div class="modal-footer">
+        <button id="btn-ok-glossary" class="btn btn-primary">გასაგებია! 👍</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Stage Container -->
+  <main id="app-main" class="app-main">
+    <!-- Rendered dynamically by app.js -->
+  </main>
+
+  <!-- Bottom Persistent Step Bar on Mobile/Desktop -->
+  <footer class="bottom-nav" id="bottom-nav">
+    <button id="btn-prev" class="btn btn-secondary nav-btn">⬅️ წინა</button>
+    <div class="core-message-pill">
+      <span>💡</span>
+      <span>კომპიუტერი ადამიანის მრავალსაუკუნოვანი აღმოჩენების შედეგია!</span>
+    </div>
+    <button id="btn-next" class="btn btn-primary nav-btn">შემდეგი ➡️</button>
+  </footer>
+
+  <!-- Scripts loaded in dependency order (works on both file:// and HTTP) -->
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/certificate.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

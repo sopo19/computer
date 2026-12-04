@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0e7ff"/>
+      <stop offset="50%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <!-- Floating tech sparkles -->
+  <g opacity="0.35">
+    <circle cx="110" cy="90" r="24" fill="#60a5fa"/>
+    <circle cx="690" cy="85" r="30" fill="#a78bfa"/>
+    <circle cx="420" cy="60" r="18" fill="#34d399"/>
+  </g>
+  <!-- Desk -->
+  <rect y="370" width="800" height="130" fill="url(#desk)"/>
+  <line x1="0" y1="370" x2="800" y2="370" stroke="#b45309" stroke-width="5"/>
+
+  <!-- Sleek Modern Laptop (left) -->
+  <g transform="translate(55, 180)">
+    <rect x="20" y="0" width="240" height="155" rx="14" fill="#1e293b" stroke="#0f172a" stroke-width="5"/>
+    <rect x="32" y="12" width="216" height="130" rx="8" fill="#38bdf8"/>
+    <!-- Colorful app tiles on screen -->
+    <rect x="48" y="28" width="80" height="44" rx="8" fill="#ffffff" opacity="0.9"/>
+    <rect x="140" y="28" width="90" height="44" rx="8" fill="#fef08a"/>
+    <rect x="48" y="84" width="182" height="42" rx="8" fill="#a7f3d0"/>
+    <polygon points="0,155 280,155 305,190 -25,190" fill="#94a3b8" stroke="#475569" stroke-width="4"/>
+    <rect x="95" y="172" width="90" height="12" rx="4" fill="#cbd5e1"/>
+  </g>
+
+  <!-- Tablet (center) -->
+  <g transform="translate(360, 215)">
+    <rect x="0" y="0" width="135" height="175" rx="18" fill="#334155" stroke="#0f172a" stroke-width="5"/>
+    <rect x="12" y="14" width="111" height="142" rx="10" fill="#ede9fe"/>
+    <circle cx="67" cy="166" r="5" fill="#94a3b8"/>
+    <!-- Drawing stars on tablet -->
+    <circle cx="67" cy="68" r="28" fill="#f472b6"/>
+    <path d="M55 68 L65 78 L82 58" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <rect x="28" y="112" width="78" height="14" rx="7" fill="#8b5cf6"/>
+    <rect x="40" y="133" width="54" height="10" rx="5" fill="#c4b5fd"/>
+  </g>
+
+  <!-- Smartphone (right-center) -->
+  <g transform="translate(520, 255)">
+    <rect x="0" y="0" width="78" height="136" rx="16" fill="#0f172a" stroke="#334155" stroke-width="4"/>
+    <rect x="8" y="14" width="62" height="108" rx="8" fill="#d1fae5"/>
+    <circle cx="39" cy="48" r="16" fill="#10b981"/>
+    <rect x="18" y="76" width="42" height="10" rx="5" fill="#34d399"/>
+    <rect x="22" y="94" width="34" height="10" rx="5" fill="#6ee7b7"/>
+  </g>
+
+  <!-- Cute Friendly AI Helper Robot (right) -->
+  <g transform="translate(610, 125)">
+    <!-- Glow aura -->
+    <circle cx="75" cy="120" r="85" fill="#818cf8" opacity="0.22"/>
+    <!-- Antenna -->
+    <line x1="75" y1="15" x2="75" y2="42" stroke="#4f46e5" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="75" cy="12" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+    <!-- Head -->
+    <rect x="25" y="42" width="100" height="76" rx="26" fill="#60a5fa" stroke="#1e3a8a" stroke-width="4"/>
+    <!-- Visor -->
+    <rect x="38" y="56" width="74" height="44" rx="14" fill="#0f172a"/>
+    <!-- Happy glowing eyes -->
+    <circle cx="58" cy="76" r="8" fill="#38bdf8"/>
+    <circle cx="92" cy="76" r="8" fill="#38bdf8"/>
+    <path d="M62 89 Q75 98 88 89" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+    <!-- Body -->
+    <rect x="35" y="124" width="80" height="80" rx="22" fill="#3b82f6" stroke="#1e3a8a" stroke-width="4"/>
+    <circle cx="75" cy="162" r="18" fill="#fef08a" stroke="#eab308" stroke-width="3"/>
+    <text x="75" y="168" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#854d0e">AI</text>
+    <!-- Arms -->
+    <path d="M35 145 Q5 125 12 100" fill="none" stroke="#1e3a8a" stroke-width="10" stroke-linecap="round"/>
+    <path d="M115 145 Q145 125 138 100" fill="none" stroke="#1e3a8a" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>
