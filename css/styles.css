@@ -1537,3 +1537,36 @@ html, body {
 button, .abacus-bead, .pebble-btn {
   touch-action: manipulation;
 }
+
+.btn-locked,
+.btn-locked:disabled {
+  background: linear-gradient(135deg, #94a3b8, #64748b);
+  box-shadow: 0 4px 0 #475569;
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.btn-shake {
+  animation: shake 0.35s ease;
+}
+
+.activity-pulse {
+  animation: pulseHighlight 0.8s ease;
+}
+
+@keyframes pulseHighlight {
+  0%, 100% { box-shadow: none; }
+  50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.45); }
+}
+
+.core-message-pill.lock-alert {
+  color: #b91c1c;
+  font-weight: 800;
+}
+
+.map-node.locked,
+.game-tab.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #f1f5f9;
+}

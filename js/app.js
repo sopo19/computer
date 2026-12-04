@@ -10,32 +10,48 @@ window.App = (function () {
     studentName: ''
   };
 
+  const STAGE_REQUIREMENTS = {
+    era1: ['era1_pebbles', 'era1_tally'],
+    era2: ['era2_match', 'era2_x', 'era2_v', 'era2_seq'],
+    era3: ['era3_5', 'era3_8'],
+    era4: ['era4_quiz'],
+    era5: ['era5_quiz'],
+    era6: ['era6_binary'],
+    era7: ['era7_quiz'],
+    era8: ['era8_reflect'],
+    game1: ['sum_game1'],
+    game2: ['sum_game2'],
+    game3: ['sum_game3'],
+    game4: ['sum_game4'],
+    game5: ['sum_game5']
+  };
+
+  function reconcileProgress() {
+    state.completedStages = state.completedStages.filter((stageId) => {
+      if (stageId === 'intro') return true;
+      const reqs = STAGE_REQUIREMENTS[stageId];
+      if (!reqs) return false;
+      return reqs.every((t) => state.completedTasks.includes(t));
+    });
+    if (state.currentStage === 'certificate' && state.completedStages.includes('game5')) {
+      state.completedStages.push('certificate');
+    }
+    if (!canAccessStage(state.currentStage)) {
+      state.currentStage = getHighestUnlockedStage();
+    }
+  }
+
   function loadState() {
+    // Clear any previously saved localStorage progress so every new opening starts fresh
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          state = {
-            currentStage: parsed.currentStage || 'intro',
-            score: Number(parsed.score) || 0,
-            completedStages: Array.isArray(parsed.completedStages) ? parsed.completedStages : [],
-            completedTasks: Array.isArray(parsed.completedTasks) ? parsed.completedTasks : [],
-            studentName: typeof parsed.studentName === 'string' ? parsed.studentName : ''
-          };
-        }
-      }
+      localStorage.removeItem(STORAGE_KEY);
     } catch (_) {
       // Ignore storage errors in restricted contexts
     }
   }
 
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (_) {
-      // Ignore storage errors
-    }
+    // Automatic persistent saving is disabled; progress stays in memory during the active session
   }
 
   function launchConfetti() {
@@ -78,11 +94,73 @@ window.App = (function () {
       state.completedStages.push(stageId);
       saveState();
       updateHud();
+      refreshArcadeTabs();
     }
+  }
+
+  function refreshArcadeTabs() {
+    document.querySelectorAll('#app-main .game-tab').forEach((tab) => {
+      const targetId = tab.dataset.goto;
+      if (!targetId) return;
+      const unlocked = canAccessStage(targetId);
+      const done = isStageCompleted(targetId);
+      tab.disabled = !unlocked;
+      tab.classList.toggle('locked', !unlocked);
+      tab.classList.toggle('completed', done);
+      const rawLabel = tab.textContent.replace(/^(✅|🔒)\s*/, '');
+      tab.textContent = `${done ? '✅ ' : !unlocked ? '🔒 ' : ''}${rawLabel}`;
+      if (unlocked && !tab.dataset.wired) {
+        tab.dataset.wired = '1';
+        tab.addEventListener('click', () => goToStage(targetId, false));
+      }
+    });
   }
 
   function getStageIndex(stageId) {
     return GameData.STAGES.findIndex((s) => s.id === stageId);
+  }
+
+  function canAccessStage(stageId) {
+    const targetIdx = getStageIndex(stageId);
+    if (targetIdx <= 0) return true;
+    for (let i = 0; i < targetIdx; i++) {
+      if (!isStageCompleted(GameData.STAGES[i].id)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function getHighestUnlockedStage() {
+    for (let i = 0; i < GameData.STAGES.length; i++) {
+      const s = GameData.STAGES[i];
+      if (!isStageCompleted(s.id)) {
+        return s.id;
+      }
+    }
+    return GameData.STAGES[GameData.STAGES.length - 1].id;
+  }
+
+  function showLockNotice() {
+    AudioEngine.playError();
+    const nextBtn = document.getElementById('btn-next');
+    if (nextBtn) {
+      nextBtn.classList.remove('btn-shake');
+      void nextBtn.offsetWidth;
+      nextBtn.classList.add('btn-shake');
+    }
+    const pill = document.querySelector('.core-message-pill');
+    if (pill) {
+      pill.classList.add('lock-alert');
+      setTimeout(() => pill.classList.remove('lock-alert'), 900);
+    }
+    const activity = document.querySelector('#app-main .activity-box');
+    if (activity) {
+      activity.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      activity.classList.remove('activity-pulse');
+      void activity.offsetWidth;
+      activity.classList.add('activity-pulse');
+    }
   }
 
   function updateHud() {
@@ -90,7 +168,7 @@ window.App = (function () {
     const stageObj = GameData.STAGES[idx] || GameData.STAGES[0];
     const totalPlayable = GameData.STAGES.length - 1; // 14 stages after intro
     const completedCount = state.completedStages.filter((id) => id !== 'intro').length;
-    const pct = Math.min(100, Math.round((Math.max(idx, completedCount) / totalPlayable) * 100));
+    const pct = Math.min(100, Math.round((completedCount / totalPlayable) * 100));
 
     document.getElementById('stage-label').textContent = stageObj.label;
     document.getElementById('progress-text').textContent = `${completedCount} / ${totalPlayable} ეტაპი`;
@@ -101,14 +179,33 @@ window.App = (function () {
     const prevBtn = document.getElementById('btn-prev');
     const nextBtn = document.getElementById('btn-next');
     const bottomNav = document.getElementById('bottom-nav');
+    const corePill = document.querySelector('.core-message-pill');
 
     if (state.currentStage === 'intro') {
       bottomNav.classList.add('hidden');
     } else {
       bottomNav.classList.remove('hidden');
       prevBtn.disabled = idx <= 0;
-      nextBtn.disabled = idx >= GameData.STAGES.length - 1;
-      nextBtn.innerHTML = idx === GameData.STAGES.length - 2 ? '🏆 სერტიფიკატი' : 'შემდეგი ➡️';
+      const isLast = idx >= GameData.STAGES.length - 1;
+      const canGoNext = !isLast && isStageCompleted(state.currentStage);
+      nextBtn.disabled = isLast || !canGoNext;
+      nextBtn.classList.toggle('btn-locked', !isLast && !canGoNext);
+
+      if (isLast) {
+        nextBtn.innerHTML = '🏆 დასრულებულია';
+      } else if (!canGoNext) {
+        nextBtn.innerHTML = '🔒 ჯერ დავალება';
+      } else {
+        nextBtn.innerHTML = idx === GameData.STAGES.length - 2 ? '🏆 სერტიფიკატი' : 'შემდეგი ➡️';
+      }
+
+      if (corePill) {
+        if (!isLast && !canGoNext) {
+          corePill.innerHTML = '<span>🔒</span><span>შემდეგ ეტაპზე გადასასვლელად ჯერ შეასრულე ამ გვერდის დავალება!</span>';
+        } else {
+          corePill.innerHTML = '<span>💡</span><span>კომპიუტერი ადამიანის მრავალსაუკუნოვანი აღმოჩენების შედეგია!</span>';
+        }
+      }
     }
   }
 
@@ -133,11 +230,9 @@ window.App = (function () {
     const target = GameData.STAGES.find((s) => s.id === stageId);
     if (!target) return;
 
-    // Mark current era visited/completed if moving forward naturally from reading/activity
-    const prevIdx = getStageIndex(state.currentStage);
-    const nextIdx = getStageIndex(stageId);
-    if (nextIdx > prevIdx && state.currentStage !== 'intro') {
-      completeStage(state.currentStage);
+    if (!canAccessStage(stageId)) {
+      showLockNotice();
+      return;
     }
 
     const doSwitch = () => {
@@ -318,18 +413,19 @@ window.App = (function () {
     grid.innerHTML = GameData.STAGES.map((stage) => {
       const isCur = stage.id === state.currentStage;
       const isDone = isStageCompleted(stage.id);
+      const isUnlocked = canAccessStage(stage.id);
       return `
-        <button type="button" class="map-node ${isCur ? 'current' : ''} ${isDone ? 'done' : ''}" data-stage="${stage.id}">
-          <span style="font-size:1.45rem;">${stage.icon}</span>
+        <button type="button" class="map-node ${isCur ? 'current' : ''} ${isDone ? 'done' : ''} ${!isUnlocked ? 'locked' : ''}" data-stage="${stage.id}" ${!isUnlocked ? 'disabled' : ''}>
+          <span style="font-size:1.45rem;">${isUnlocked ? stage.icon : '🔒'}</span>
           <div>
             <div>${stage.short}</div>
-            <div style="font-size:0.78rem; opacity:0.75;">${stage.eraYear}${isDone ? ' • ✅' : ''}</div>
+            <div style="font-size:0.78rem; opacity:0.75;">${stage.eraYear}${isDone ? ' • ✅' : !isUnlocked ? ' • დაბლოკილია' : ''}</div>
           </div>
         </button>
       `;
     }).join('');
 
-    grid.querySelectorAll('.map-node').forEach((node) => {
+    grid.querySelectorAll('.map-node:not([disabled])').forEach((node) => {
       node.addEventListener('click', () => {
         document.getElementById('map-modal').classList.add('hidden');
         goToStage(node.dataset.stage, true);
@@ -363,6 +459,10 @@ window.App = (function () {
     document.getElementById('btn-next').addEventListener('click', () => {
       const idx = getStageIndex(state.currentStage);
       if (idx < GameData.STAGES.length - 1) {
+        if (!isStageCompleted(state.currentStage)) {
+          showLockNotice();
+          return;
+        }
         goToStage(GameData.STAGES[idx + 1].id, true);
       }
     });
@@ -402,6 +502,7 @@ window.App = (function () {
     completeStage,
     isTaskDone,
     isStageCompleted,
+    canAccessStage,
     goToStage
   };
 

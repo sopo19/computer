@@ -924,14 +924,17 @@ window.Games = (function () {
         ${tabs.map((t) => {
           const isActive = t.id === activeId;
           const isDone = app.isStageCompleted(t.id);
-          return `<button type="button" class="game-tab ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''}" data-goto="${t.id}">${isDone ? '✅ ' : ''}${t.label}</button>`;
+          const isUnlocked = app.canAccessStage(t.id);
+          const icon = isDone ? '✅ ' : !isUnlocked ? '🔒 ' : '';
+          return `<button type="button" class="game-tab ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''}" data-goto="${t.id}" ${!isUnlocked ? 'disabled' : ''}>${icon}${t.label}</button>`;
         }).join('')}
       </div>
     `;
   }
 
   function wireArcadeTabs(container, app) {
-    container.querySelectorAll('.game-tab').forEach((tab) => {
+    container.querySelectorAll('.game-tab:not([disabled])').forEach((tab) => {
+      tab.dataset.wired = '1';
       tab.addEventListener('click', () => {
         app.goToStage(tab.dataset.goto, false);
       });
